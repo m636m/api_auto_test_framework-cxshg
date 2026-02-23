@@ -1,0 +1,19 @@
+- baseInfo:
+    api_name: 查询订单详情
+    url: /orders/${get_extract_data(order_ids,0)}
+    method: get
+    header:
+      Content-Type: application/json;charset=UTF-8
+      Authorization: ${get_extract_data(token)}
+
+  testCase:
+
+    - case_name: 查询成功
+      validation:
+        - contains: {'meta': {'status': 200}}
+        - rv: {"order_number": None}
+
+    - case_name: 订单不存在
+      url: /orders/999999
+      validation:
+        - contains: {'meta': {'status': 404}}

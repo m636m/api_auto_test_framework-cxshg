@@ -1,0 +1,52 @@
+- baseInfo:
+    api_name: 添加用户
+    url: /users
+    method: post
+    header:
+      Content-Type: application/json;charset=UTF-8
+      Authorization: ${get_extract_data(token)}
+
+  testCase:
+
+# 功能正确性
+    - case_name: 正常创建用户
+      json:
+        username: test_user_001
+        password: 123456
+        email: test001@qq.com
+        mobile: 13800138000
+      validation:
+        - contains: {'meta': {'status': 201}}
+        - contains: {'msg': '用户创建成功'}
+      extract:
+        new_user_id: $.data.id
+
+# 边界值
+    - case_name: username最小长度
+      json:
+        username: a
+        password: 123456
+      validation:
+        - contains: {'meta': {'status': 400}}
+
+# 异常场景
+    - case_name: username为空
+      json:
+        username: ""
+        password: 123456
+      validation:
+        - contains: {'meta': {'status': 400}}
+
+    - case_name: password为空
+      json:
+        username: test_user_002
+        password: ""
+      validation:
+        - contains: {'meta': {'status': 400}}
+
+    - case_name: username重复
+      json:
+        username: admin
+        password: 123456
+      validation:
+        - contains: {'meta': {'status': 400}}

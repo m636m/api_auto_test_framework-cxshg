@@ -1,0 +1,41 @@
+- baseInfo:
+    api_name: 创建订单
+    url: /orders
+    method: post
+    header:
+      Content-Type: application/json;charset=UTF-8
+      Authorization: ${get_extract_data(token)}
+
+  testCase:
+
+    - case_name: 正常创建订单
+      json:
+        goods_id: ${get_extract_data(goods_id)}
+        goods_number: 1
+        order_price: 100
+      validation:
+        - contains: {'meta': {'status': 201}}
+      extract:
+        new_order_id: $.data.order_id
+
+# 边界值
+    - case_name: 商品数量为1
+      json:
+        goods_id: ${get_extract_data(goods_id)}
+        goods_number: 1
+      validation:
+        - contains: {'meta': {'status': 201}}
+
+    - case_name: 商品不存在
+      json:
+        goods_id: 999999
+        goods_number: 1
+      validation:
+        - contains: {'meta': {'status': 400}}
+
+    - case_name: 商品数量为0
+      json:
+        goods_id: ${get_extract_data(goods_id)}
+        goods_number: 0
+      validation:
+        - contains: {'meta': {'status': 400}}

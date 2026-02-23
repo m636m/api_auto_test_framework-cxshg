@@ -1,0 +1,19 @@
+- baseInfo:
+    api_name: 查询用户详情
+    url: /users/${get_extract_data(new_user_id)}
+    method: get
+    header:
+      Content-Type: application/json;charset=UTF-8
+      Authorization: ${get_extract_data(token)}
+
+  testCase:
+
+    - case_name: 查询成功
+      validation:
+        - contains: {'meta': {'status': 200}}
+        - rv: {"username": None}
+
+    - case_name: 用户不存在
+      url: /users/999999
+      validation:
+        - contains: {'meta': {'status': 404}}

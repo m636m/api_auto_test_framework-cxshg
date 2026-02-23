@@ -1,0 +1,74 @@
+- baseInfo:
+    api_name: 用户数据列表
+    url: /users
+    method: get
+    header:
+      Content-Type: application/x-www-form-urlencoded;charset=UTF-8
+      Authorization: ${get_extract_data(token)}
+
+  testCase:
+
+# 功能正确性
+    - case_name: 正常查询
+      params:
+        query: ""
+        pagenum: 1
+        pagesize: 10
+      validation:
+        - contains: {'meta': {'status': 200}}
+        - contains: {'msg': '获取成功'}
+      extract_list:
+        user_ids: $.data.users[*].id
+
+    - case_name: query查询
+      params:
+        query: admin
+        pagenum: 1
+        pagesize: 10
+      validation:
+        - contains: {'meta': {'status': 200}}
+
+# 边界值
+    - case_name: pagesize最小
+      params:
+        query: ""
+        pagenum: 1
+        pagesize: 1
+      validation:
+        - contains: {'meta': {'status': 200}}
+
+    - case_name: pagesize最大
+      params:
+        query: ""
+        pagenum: 1
+        pagesize: 100
+      validation:
+        - contains: {'meta': {'status': 200}}
+
+# 异常场景
+    - case_name: pagenum为0
+      params:
+        query: ""
+        pagenum: 0
+        pagesize: 10
+      validation:
+        - contains: {'meta': {'status': 400}}
+
+    - case_name: pagesize为负数
+      params:
+        query: ""
+        pagenum: 1
+        pagesize: -10
+      validation:
+        - contains: {'meta': {'status': 400}}
+
+    - case_name: token无效
+      params:
+        query: ""
+        pagenum: 1
+        pagesize: 10
+      header:
+        Content-Type: application/x-www-form-urlencoded;charset=UTF-8
+        Authorization: invalid_token
+      validation:
+        - contains: {'meta': {'status': 401}}

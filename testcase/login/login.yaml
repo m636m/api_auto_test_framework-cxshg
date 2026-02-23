@@ -1,0 +1,183 @@
+- baseInfo:
+    api_name: 用户登录验证
+    url: /login
+    method: POST
+    header:
+      Content-Type: application/json;charset=UTF-8
+
+  testCase:
+
+    - case_name: 正常登录
+
+      json:
+        username: admin
+        password: 123456
+
+      validation:
+        - contains: {'meta': {'status': 200}}
+        - contains: {'msg': '登录成功'}
+        - rv: {"token": None}
+
+      extract:
+        token: $.data.token
+        user_id: $.data.id
+        rid: $.data.rid
+
+    - case_name: 正确用户名错误密码
+
+      json:
+        username: admin
+        password: wrongpass
+
+      validation:
+        - contains: {'meta': {'status': 400}}
+
+    - case_name: 错误用户名正确密码
+
+      json:
+        username: wronguser
+        password: 123456
+
+      validation:
+        - contains: {'meta': {'status': 400}}
+
+    - case_name: 用户名区分大小写
+
+      json:
+        username: ADMIN
+        password: 123456
+
+      validation:
+        - contains: {'meta': {'status': 400}}
+
+    - case_name: 用户名最小长度
+
+      json:
+        username: a
+        password: 123456
+
+      validation:
+        - contains: {'meta': {'status': 400}}
+
+    - case_name: 用户名最大长度
+
+      json:
+        username: adminadminadminadminadminadminadminadmin
+
+      validation:
+        - contains: {'meta': {'status': 400}}
+
+    - case_name: 密码最小长度
+
+      json:
+        username: admin
+        password: 1
+
+      validation:
+        - contains: {'meta': {'status': 400}}
+
+    - case_name: 密码最大长度
+
+      json:
+        username: admin
+        password: 1234567890123456789012345678901234567890
+
+      validation:
+        - contains: {'meta': {'status': 400}}
+
+    - case_name: 用户名为空字符串
+
+      json:
+        username: ""
+        password: 123456
+
+      validation:
+        - contains: {'meta': {'status': 400}}
+
+    - case_name: 密码为空字符串
+
+      json:
+        username: admin
+        password: ""
+
+      validation:
+        - contains: {'meta': {'status': 400}}
+
+    - case_name: username为null
+
+      json:
+        username: null
+        password: 123456
+
+      validation:
+        - contains: {'meta': {'status': 400}}
+
+    - case_name: 异常场景-password为null
+
+      json:
+        username: admin
+        password: null
+
+      validation:
+        - contains: {'meta': {'status': 400}}
+
+    - case_name: 缺少username字段
+
+      json:
+        password: 123456
+
+      validation:
+        - contains: {'meta': {'status': 400}}
+
+    - case_name: 缺少password字段
+
+      json:
+        username: admin
+
+      validation:
+        - contains: {'meta': {'status': 400}}
+
+    - case_name: username为数字类型
+
+      json:
+        username: 123456
+        password: 123456
+
+      validation:
+        - contains: {'meta': {'status': 400}}
+
+    - case_name: password为数字类型
+
+      json:
+        username: admin
+        password: 123456
+
+      validation:
+        - contains: {'meta': {'status': 400}}
+
+    - case_name: 参数全部为空
+
+      json:
+        username: ""
+        password: ""
+
+      validation:
+        - contains: {'meta': {'status': 400}}
+
+    - case_name: 请求方法错误(GET)
+
+      params:
+        username: admin
+        password: 123456
+
+      validation:
+        - contains: {'status': 404}
+
+    - case_name: Content-Type错误
+
+      data:
+        username: admin
+        password: 123456
+
+      validation:
+        - contains: {'status': 400}

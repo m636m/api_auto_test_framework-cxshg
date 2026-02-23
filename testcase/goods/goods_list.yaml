@@ -1,0 +1,62 @@
+- baseInfo:
+    api_name: 商品列表查询
+    url: /goods
+    method: get
+    header:
+      Content-Type: application/x-www-form-urlencoded;charset=UTF-8
+      Authorization: ${get_extract_data(token)}
+
+  testCase:
+
+    - case_name: 正常查询商品列表
+      params:
+        query: ""
+        pagenum: 1
+        pagesize: 10
+      validation:
+        - contains: {'meta': {'status': 200}}
+        - rv: {"goods": None}
+      extract_list:
+        goods_ids: $.data.goods[*].goods_id
+
+    - case_name: query查询商品
+      params:
+        query: 手机
+        pagenum: 1
+        pagesize: 10
+      validation:
+        - contains: {'meta': {'status': 200}}
+
+    - case_name: pagesize最小
+      params:
+        query: ""
+        pagenum: 1
+        pagesize: 1
+      validation:
+        - contains: {'meta': {'status': 200}}
+
+    - case_name: pagesize最大
+      params:
+        query: ""
+        pagenum: 1
+        pagesize: 100
+      validation:
+        - contains: {'meta': {'status': 200}}
+
+    - case_name: pagenum为0
+      params:
+        query: ""
+        pagenum: 0
+        pagesize: 10
+      validation:
+        - contains: {'meta': {'status': 400}}
+
+    - case_name: token失效
+      params:
+        query: ""
+        pagenum: 1
+        pagesize: 10
+      header:
+        Authorization: invalid_token
+      validation:
+        - contains: {'meta': {'status': 401}}

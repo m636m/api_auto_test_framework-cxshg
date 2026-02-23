@@ -1,0 +1,44 @@
+- baseInfo:
+    api_name: 添加商品
+    url: /goods
+    method: post
+    header:
+      Content-Type: application/json;charset=UTF-8
+      Authorization: ${get_extract_data(token)}
+
+  testCase:
+
+# 功能正确性
+    - case_name: 正常添加商品
+      json:
+        goods_name: 自动化测试商品
+        goods_price: 100
+        goods_number: 10
+        goods_weight: 1
+      validation:
+        - contains: {'meta': {'status': 201}}
+      extract:
+        goods_id: $.data.goods_id
+
+# 边界值
+    - case_name: 价格为0
+      json:
+        goods_name: 测试商品
+        goods_price: 0
+      validation:
+        - contains: {'meta': {'status': 400}}
+
+# 异常场景
+    - case_name: 商品名为空
+      json:
+        goods_name: ""
+        goods_price: 100
+      validation:
+        - contains: {'meta': {'status': 400}}
+
+    - case_name: 商品价格负数
+      json:
+        goods_name: 测试商品
+        goods_price: -10
+      validation:
+        - contains: {'meta': {'status': 400}}

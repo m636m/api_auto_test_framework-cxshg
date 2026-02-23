@@ -1,0 +1,22 @@
+- baseInfo:
+    api_name: 修改订单
+    url: /orders/${get_extract_data(new_order_id)}
+    method: put
+    header:
+      Content-Type: application/json;charset=UTF-8
+      Authorization: ${get_extract_data(token)}
+
+  testCase:
+
+    - case_name: 修改成功
+      json:
+        order_price: 200
+      validation:
+        - contains: {'meta': {'status': 200}}
+
+    - case_name: 订单不存在
+      url: /orders/999999
+      json:
+        order_price: 200
+      validation:
+        - contains: {'meta': {'status': 404}}

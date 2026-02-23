@@ -1,0 +1,18 @@
+- baseInfo:
+    api_name: 删除用户
+    url: /users/${get_extract_data(new_user_id)}
+    method: delete
+    header:
+      Content-Type: application/json;charset=UTF-8
+      Authorization: ${get_extract_data(token)}
+
+  testCase:
+
+    - case_name: 删除成功
+      validation:
+        - contains: {'meta': {'status': 200}}
+
+    - case_name: 用户不存在
+      url: /users/999999
+      validation:
+        - contains: {'meta': {'status': 404}}

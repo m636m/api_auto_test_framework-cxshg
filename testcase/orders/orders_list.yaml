@@ -1,0 +1,61 @@
+- baseInfo:
+    api_name: 订单列表查询
+    url: /orders
+    method: get
+    header:
+      Content-Type: application/x-www-form-urlencoded;charset=UTF-8
+      Authorization: ${get_extract_data(token)}
+
+  testCase:
+
+    - case_name: 正常查询订单列表
+      params:
+        query: ""
+        pagenum: 1
+        pagesize: 10
+      validation:
+        - contains: {'meta': {'status': 200}}
+      extract_list:
+        order_ids: $.data.orders[*].order_id
+
+    - case_name: query查询订单
+      params:
+        query: test
+        pagenum: 1
+        pagesize: 10
+      validation:
+        - contains: {'meta': {'status': 200}}
+
+    - case_name: pagesize最小
+      params:
+        query: ""
+        pagenum: 1
+        pagesize: 1
+      validation:
+        - contains: {'meta': {'status': 200}}
+
+    - case_name: pagesize最大
+      params:
+        query: ""
+        pagenum: 1
+        pagesize: 100
+      validation:
+        - contains: {'meta': {'status': 200}}
+
+    - case_name: pagenum为0
+      params:
+        query: ""
+        pagenum: 0
+        pagesize: 10
+      validation:
+        - contains: {'meta': {'status': 400}}
+
+    - case_name: token失效
+      params:
+        query: ""
+        pagenum: 1
+        pagesize: 10
+      header:
+        Authorization: invalid_token
+      validation:
+        - contains: {'meta': {'status': 401}}

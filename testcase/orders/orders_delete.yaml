@@ -1,0 +1,18 @@
+- baseInfo:
+    api_name: 删除订单
+    url: /orders/${get_extract_data(new_order_id)}
+    method: delete
+    header:
+      Content-Type: application/json;charset=UTF-8
+      Authorization: ${get_extract_data(token)}
+
+  testCase:
+
+    - case_name: 删除成功
+      validation:
+        - contains: {'meta': {'status': 200}}
+
+    - case_name: 订单不存在
+      url: /orders/999999
+      validation:
+        - contains: {'meta': {'status': 404}}

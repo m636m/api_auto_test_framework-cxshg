@@ -1,0 +1,18 @@
+- baseInfo:
+    api_name: 删除商品
+    url: /goods/${get_extract_data(goods_id)}
+    method: delete
+    header:
+      Content-Type: application/json;charset=UTF-8
+      Authorization: ${get_extract_data(token)}
+
+  testCase:
+
+    - case_name: 删除成功
+      validation:
+        - contains: {'meta': {'status': 200}}
+
+    - case_name: 商品不存在
+      url: /goods/999999
+      validation:
+        - contains: {'meta': {'status': 404}}
